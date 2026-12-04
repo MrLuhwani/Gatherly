@@ -1,4 +1,5 @@
 import { z } from "zod";
+export { slugify } from "./slug.js";
 
 const httpUrlSchema = z
   .string()
