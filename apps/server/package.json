@@ -1,0 +1,28 @@
+{
+  "name": "@gatherly/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build --workspace=@gatherly/shared && tsx watch src/server.ts",
+    "dev:ready": "tsx watch src/server.ts",
+    "build": "npm run build --workspace=@gatherly/shared && tsc",
+    "start": "node dist/server.js",
+    "test": "npm run build --workspace=@gatherly/shared && tsx --test src/server.test.ts",
+    "typecheck": "npm run build --workspace=@gatherly/shared && tsc --noEmit"
+  },
+  "dependencies": {
+    "@gatherly/shared": "*",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

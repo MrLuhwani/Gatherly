@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# next.js
+.next/
+out/
+
+# server build
+apps/server/dist/
+packages/shared/dist/
+
+# prisma
+apps/server/prisma/dev.db
+apps/server/prisma/dev.db-journal
+
+# logs
+npm-debug.log*
+*.log
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+
+# misc
+*.tsbuildinfo
+next-env.d.ts

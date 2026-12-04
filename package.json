@@ -1,0 +1,17 @@
+{
+  "name": "gatherly",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace=@gatherly/shared && concurrently -k -n WEB,API -c cyan,green \"npm run dev:ready --workspace=@gatherly/web\" \"npm run dev:ready --workspace=@gatherly/server\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

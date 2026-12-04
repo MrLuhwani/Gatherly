@@ -1,0 +1,35 @@
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import express from "express";
+import { errorHandler } from "./middleware/error-handler.js";
+
+export function createApp(webOrigin: string) {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.use(
+    cors({
+      origin: (requestOrigin, callback) => {
+        callback(null, requestOrigin === webOrigin ? webOrigin : false);
+      },
+      credentials: true,
+    }),
+  );
+  app.use(cookieParser());
+  app.use(express.json());
+
+  app.get("/health", (_request, response) => {
+    response.status(200).json({
+      status: "ok",
+      service: "gatherly-api",
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use((_request, response) => {
+    response.status(404).json({ error: { message: "Route not found" } });
+  });
+  app.use(errorHandler);
+
+  return app;
+}

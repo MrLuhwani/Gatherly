@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer, type Server } from "node:http";
+import test from "node:test";
+import express from "express";
+import { createApp } from "./app.js";
+import { asyncHandler } from "./middleware/async-handler.js";
+import { errorHandler } from "./middleware/error-handler.js";
+
+const webOrigin = "http://localhost:3000";
+
+function isHealthPayload(
+  value: unknown,
+): value is { status: string; service: string; timestamp: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "status" in value &&
+    typeof value.status === "string" &&
+    "service" in value &&
+    typeof value.service === "string" &&
+    "timestamp" in value &&
+    typeof value.timestamp === "string"
+  );
+}
+
+async function withServer(
+  app: express.Express,
+  run: (baseUrl: string) => Promise<void>,
+) {
+  const server = createServer(app);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+
+  const address = server.address();
+  assert(address && typeof address !== "string");
+
+  try {
+    await run(`http://127.0.0.1:${address.port}`);
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+}
+
+test("health returns application status without checking the database", async () => {
+  await withServer(createApp(webOrigin), async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/health`);
+    const body: unknown = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.ok(isHealthPayload(body));
+    assert.deepEqual(Object.keys(body).sort(), [
+      "service",
+      "status",
+      "timestamp",
+    ]);
+    assert.equal(body.status, "ok");
+    assert.equal(body.service, "gatherly-api");
+    assert.equal(
+      new Date(body.timestamp).toISOString(),
+      body.timestamp,
+    );
+  });
+});
+
+test("CORS permits only the configured origin and allows credentials", async () => {
+  await withServer(createApp(webOrigin), async (baseUrl) => {
+    const allowed = await fetch(`${baseUrl}/health`, {
+      headers: { Origin: webOrigin },
+    });
+    assert.equal(allowed.headers.get("access-control-allow-origin"), webOrigin);
+    assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+
+    const rejected = await fetch(`${baseUrl}/health`, {
+      headers: { Origin: "https://not-gatherly.example" },
+    });
+    assert.equal(rejected.headers.get("access-control-allow-origin"), null);
+  });
+});
+
+test("JSON parser and async route failures use the shared error response", async () => {
+  await withServer(createApp(webOrigin), async (baseUrl) => {
+    const invalidJson = await fetch(`${baseUrl}/health`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{",
+    });
+    assert.equal(invalidJson.status, 400);
+    const invalidJsonBody: unknown = await invalidJson.json();
+    assert.ok(
+      typeof invalidJsonBody === "object" &&
+        invalidJsonBody !== null &&
+        "error" in invalidJsonBody,
+    );
+    const parserError = invalidJsonBody.error;
+    if (
+      typeof parserError !== "object" ||
+      parserError === null ||
+      !("message" in parserError) ||
+      typeof parserError.message !== "string"
+    ) {
+      throw new Error("Parser error response did not contain a message.");
+    }
+    assert.match(parserError.message, /JSON/i);
+  });
+
+  const failingApp = express();
+  failingApp.get(
+    "/async-failure",
+    asyncHandler(async () => {
+      throw new Error("private failure detail");
+    }),
+  );
+  failingApp.use(errorHandler);
+
+  await withServer(failingApp, async (baseUrl) => {
+    const failure = await fetch(`${baseUrl}/async-failure`);
+    assert.equal(failure.status, 500);
+    assert.deepEqual(await failure.json(), {
+      error: { message: "Internal server error" },
+    });
+  });
+});
+
+test("unknown routes return a consistent not-found response", async () => {
+  await withServer(createApp(webOrigin), async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/missing`);
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), {
+      error: { message: "Route not found" },
+    });
+  });
+});
