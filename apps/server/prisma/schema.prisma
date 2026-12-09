@@ -199,6 +199,8 @@ model Event {
   @@index([categoryId, status])
   @@index([organiserId, status])
   @@index([isFeatured, status, startAt])
+  @@index([title])
+  @@index([format, status, startAt])
 }
 
 model EventImage {
@@ -252,6 +254,7 @@ model TicketType {
   @@unique([eventId, name])
   @@index([eventId, isActive])
   @@index([saleStartsAt, saleEndsAt])
+  @@index([isActive, priceMinor])
 }
 
 model Booking {

@@ -22,8 +22,12 @@ Requirements: Node.js 20.9 or newer and npm.
    ```
 
 3. Replace the placeholder `DATABASE_URL` in `apps\server\.env` with a valid
-   PostgreSQL connection URL. The foundation does not connect to the database,
-   but validates this setting at API startup.
+   PostgreSQL connection URL. To run the migration scripts in a fresh/empty db:
+
+   ```powershell
+   cd apps\server
+   npx prisma migrate dev
+   ```
 
 4. Start the frontend and API together:
 

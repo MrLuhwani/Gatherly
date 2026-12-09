@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/error-handler.js";
+import { createPublicRouter } from "./routes/public.js";
 
 export function createApp(webOrigin: string) {
   const app = express();
@@ -25,6 +26,8 @@ export function createApp(webOrigin: string) {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use("/api/public", createPublicRouter());
 
   app.use((_request, response) => {
     response.status(404).json({ error: { message: "Route not found" } });

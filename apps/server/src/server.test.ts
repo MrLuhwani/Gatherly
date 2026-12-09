@@ -6,6 +6,7 @@ import express from "express";
 import { createApp } from "./app.js";
 import { asyncHandler } from "./middleware/async-handler.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { publicEventWhere } from "./routes/public.js";
 
 const webOrigin = "http://localhost:3000";
 
@@ -121,6 +122,25 @@ test("JSON parser and async route failures use the shared error response", async
       error: { message: "Internal server error" },
     });
   });
+});
+
+test("public event filters always retain the published status constraint", () => {
+  for (const query of [
+    {},
+    { search: "design" },
+    { category: "technology" },
+    { format: "ONLINE" },
+    { date: "upcoming" },
+    { price: "free" },
+  ]) {
+    const where = publicEventWhere(query);
+    assert.equal(where.status, "PUBLISHED");
+  }
+
+  assert.equal(
+    publicEventWhere({ format: "INVALID" }).format,
+    undefined,
+  );
 });
 
 test("unknown routes return a consistent not-found response", async () => {

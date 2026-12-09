@@ -1,182 +1,119 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { publicEnvironmentSchema } from "@gatherly/shared";
+import { getCategories, listEvents } from "../lib/api";
 
-type HealthResponse = {
-  status: "ok";
-  service: "gatherly-api";
-  timestamp: string;
-};
-
-type HealthState =
-  | { kind: "checking" }
-  | { kind: "connected"; checkedAt: string }
-  | { kind: "unavailable"; message: string };
-
-function isHealthResponse(value: unknown): value is HealthResponse {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  return (
-    "status" in value &&
-    value.status === "ok" &&
-    "service" in value &&
-    value.service === "gatherly-api" &&
-    "timestamp" in value &&
-    typeof value.timestamp === "string" &&
-    !Number.isNaN(Date.parse(value.timestamp))
-  );
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
 }
 
-export default function Home() {
-  const [health, setHealth] = useState<HealthState>({ kind: "checking" });
-  const [attempt, setAttempt] = useState(0);
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const key of ["search", "category", "format", "date", "price", "sort", "page"]) {
+    const value = params[key];
+    if (typeof value === "string" && value) query.set(key, value);
+  }
 
-  useEffect(() => {
-    let active = true;
-
-    async function checkHealth() {
-      const environment = publicEnvironmentSchema.safeParse({
-        NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-      });
-
-      if (!environment.success) {
-        setHealth({
-          kind: "unavailable",
-          message:
-            "Set NEXT_PUBLIC_API_URL in apps/web/.env.local to your API origin.",
-        });
-        return;
-      }
-
-      try {
-        const endpoint = new URL("/health", environment.data.NEXT_PUBLIC_API_URL);
-        const response = await fetch(endpoint, { cache: "no-store" });
-
-        if (!response.ok) {
-          throw new Error(`The API responded with status ${response.status}.`);
-        }
-
-        const body: unknown = await response.json();
-        if (!isHealthResponse(body)) {
-          throw new Error("The API returned an unexpected health response.");
-        }
-
-        if (active) {
-          setHealth({ kind: "connected", checkedAt: body.timestamp });
-        }
-      } catch (error) {
-        if (active) {
-          setHealth({
-            kind: "unavailable",
-            message: error instanceof TypeError
-              ? "The API could not be reached. Check that the server is running and the URL is correct."
-              : error instanceof Error
-                ? error.message
-                : "The API request failed.",
-          });
-        }
-      }
-    }
-
-    void checkHealth();
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
-  const statusLabel =
-    health.kind === "checking"
-      ? "Checking"
-      : health.kind === "connected"
-        ? "Connected"
-        : "Unavailable";
+  const [{ events, pagination }, { categories }] = await Promise.all([
+    listEvents(query),
+    getCategories(),
+  ]);
 
   return (
-    <main className="page-shell">
-      <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="Gatherly home">
-          <span className="brand-symbol" aria-hidden="true">g</span>
-          <span>gatherly</span>
-        </Link>
-        <span className="header-note">A place for what brings us together</span>
-      </header>
-
-      <section className="welcome" aria-labelledby="welcome-title">
-        <div className="welcome-copy">
-          <p className="eyebrow">Good things happen together</p>
-          <h1 id="welcome-title">
-            Make a little
-            <br />
-            <span>room for plans.</span>
-          </h1>
-          <p className="welcome-description">
-            Find the people, places and moments worth showing up for. Gatherly
-            is getting its doors ready.
-          </p>
-        </div>
-
-        <section className="status-panel" aria-labelledby="status-title">
-          <div className="panel-heading">
-            <div>
-              <p className="panel-kicker">Local setup</p>
-              <h2 id="status-title">Connection check</h2>
-            </div>
-            <span
-              className={`status-indicator status-${health.kind}`}
-              aria-label={statusLabel}
-            />
-          </div>
-
-          <div className="service-row">
-            <div>
-              <h3>Gatherly API</h3>
-              <p>Event services</p>
-            </div>
-            <span className={`status-pill status-pill-${health.kind}`}>
-              {statusLabel}
-            </span>
-          </div>
-
-          {health.kind === "connected" && (
-            <p className="status-detail" role="status">
-              Last checked{" "}
-              {new Date(health.checkedAt).toLocaleTimeString([], {
-                hour: "numeric",
-                minute: "2-digit",
-              })}
-            </p>
-          )}
-          {health.kind === "unavailable" && (
-            <p className="status-detail status-error" role="alert">
-              {health.message}
-            </p>
-          )}
-
-          <div className="panel-footer">
-            <p>Database checks are intentionally outside this health check.</p>
-            <button
-              className="retry-button"
-              type="button"
-              onClick={() => {
-                setHealth({ kind: "checking" });
-                setAttempt((current) => current + 1);
-              }}
-              disabled={health.kind === "checking"}
-            >
-              Check again
-            </button>
-          </div>
-        </section>
+    <main className="public-main">
+      <section className="discovery-heading">
+        <p className="eyebrow">Find your next gathering</p>
+        <h1>Make room for good plans.</h1>
+        <p>Find something worth showing up for, and the people behind it.</p>
       </section>
 
-      <footer className="site-footer">
-        <span>Gatherly</span>
-        <span>Finding your people starts here.</span>
-      </footer>
+      <form className="event-filters" action="/" method="get">
+        <label>
+          <span>Search</span>
+          <input name="search" defaultValue={typeof params.search === "string" ? params.search : ""} placeholder="Event or organiser" />
+        </label>
+        <label>
+          <span>Category</span>
+          <select name="category" defaultValue={typeof params.category === "string" ? params.category : ""}>
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.slug}>{category.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Format</span>
+          <select name="format" defaultValue={typeof params.format === "string" ? params.format : ""}>
+            <option value="">Any format</option>
+            <option value="IN_PERSON">In person</option>
+            <option value="ONLINE">Online</option>
+            <option value="HYBRID">Hybrid</option>
+          </select>
+        </label>
+        <label>
+          <span>When</span>
+          <select name="date" defaultValue={typeof params.date === "string" ? params.date : ""}>
+            <option value="">Any date</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+          </select>
+        </label>
+        <label>
+          <span>Price</span>
+          <select name="price" defaultValue={typeof params.price === "string" ? params.price : ""}>
+            <option value="">Any price</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
+        </label>
+        <button type="submit">Apply</button>
+      </form>
+
+      {events.length === 0 ? (
+        <section className="empty-state" role="status">
+          <span className="empty-mark" aria-hidden="true">g</span>
+          <h2>{query.size ? "No events match those filters" : "The calendar is just getting started"}</h2>
+          <p>{query.size ? "Try a different search or remove a filter to see more events." : "There are no published events to show just yet. Check back soon, or explore all events again."}</p>
+          <Link href="/">Show all events</Link>
+        </section>
+      ) : (
+        <section className="event-grid" aria-label="Published events">
+          {events.map((event) => (
+            <article className="event-card" key={event.id}>
+              <div className="event-card-top">
+                <span>{event.category.name}</span>
+                <span>{event.format.replaceAll("_", " ")}</span>
+              </div>
+              <h2><Link href={`/events/${event.slug}`}>{event.title}</Link></h2>
+              <p>{event.shortDescription || event.description}</p>
+              <dl>
+                <div><dt>Date</dt><dd>{formatDate(event.startAt)}</dd></div>
+                <div><dt>Place</dt><dd>{event.venueName || "Online"}</dd></div>
+              </dl>
+              <Link className="event-link" href={`/events/${event.slug}`}>View event <span aria-hidden="true">→</span></Link>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {pagination.pageCount > 1 && (
+        <nav className="pagination" aria-label="Event pages">
+          {pagination.page > 1 && (
+            <Link href={`/?${(() => { const next = new URLSearchParams(query); next.set("page", String(pagination.page - 1)); return next.toString(); })()}`}>Previous</Link>
+          )}
+          <span>Page {pagination.page} of {pagination.pageCount}</span>
+          {pagination.page < pagination.pageCount && (
+            <Link href={`/?${(() => { const next = new URLSearchParams(query); next.set("page", String(pagination.page + 1)); return next.toString(); })()}`}>Next</Link>
+          )}
+        </nav>
+      )}
     </main>
   );
 }
