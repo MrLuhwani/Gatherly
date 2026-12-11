@@ -152,6 +152,21 @@ test("unknown routes return a consistent not-found response", async () => {
     });
   });
 
+  test("admin management routes require an authenticated administrator", async () => {
+    await withServer(createApp(webOrigin), async (baseUrl) => {
+      for (const path of [
+        "/api/admin/categories",
+        "/api/admin/organisers",
+      ]) {
+        const response = await fetch(`${baseUrl}${path}`);
+        assert.equal(response.status, 401);
+        assert.deepEqual(await response.json(), {
+          error: { message: "Unauthorized" },
+        });
+      }
+    });
+  });
+
   test("admin session and login routes reject missing credentials", async () => {
     await withServer(createApp(webOrigin), async (baseUrl) => {
       const me = await fetch(`${baseUrl}/api/admin/me`);

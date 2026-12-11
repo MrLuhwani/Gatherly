@@ -146,6 +146,7 @@ model Organiser {
   website      String?
   socialLinks  Json?
   location     String?  @db.VarChar(180)
+  isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   events       Event[]  @relation("EventOrganiser")

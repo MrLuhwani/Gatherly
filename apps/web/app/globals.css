@@ -40,7 +40,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -679,6 +680,26 @@ select:focus-visible {
   font-weight: 750;
 }
 
+.admin-sidebar nav button {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.admin-sidebar nav button.active {
+  border-left-color: var(--signal);
+  background: rgb(255 255 255 / 58%);
+}
+
 .admin-logout {
   margin-top: auto;
   padding: 10px 12px;
@@ -718,6 +739,147 @@ select:focus-visible {
   margin: 6px 0 12px;
   color: var(--ink-soft);
   font-size: 13px;
+}
+
+.management-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 36px;
+}
+
+.management-form {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.management-form h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.management-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.management-form label small {
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.45;
+}
+
+.management-form input,
+.management-form textarea,
+.password-panel input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.management-form textarea {
+  resize: vertical;
+}
+
+.management-form .checkbox-row {
+  grid-template-columns: 16px auto;
+  align-items: center;
+  justify-content: start;
+}
+
+.management-form .checkbox-row input {
+  width: 16px;
+  min-height: 16px;
+  padding: 0;
+}
+
+.form-actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.management-form button,
+.management-row button,
+.password-panel button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--foreground);
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.management-form .secondary-button,
+.management-row button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--foreground);
+}
+
+.management-row .danger-button {
+  border-color: #e1bdc0;
+  color: var(--negative);
+}
+
+.management-list {
+  border-top: 1px solid var(--line);
+}
+
+.management-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 82px;
+  border-bottom: 1px solid var(--line);
+}
+
+.management-row h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.management-row p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.status-active,
+.status-inactive {
+  padding: 5px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.status-active {
+  background: #dceadf;
+  color: var(--positive);
+}
+
+.status-inactive {
+  background: #edf0f5;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 1080px) {
@@ -806,6 +968,19 @@ select:focus-visible {
 
   .admin-content {
     padding: 28px 20px;
+  }
+
+  .management-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .management-row {
+    grid-template-columns: 1fr auto;
+    padding-block: 14px;
+  }
+
+  .management-row .row-actions {
+    grid-column: 1 / -1;
   }
 }
 

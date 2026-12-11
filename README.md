@@ -67,6 +67,15 @@ the HTTP-only `gatherly_admin` cookie. The API exposes:
 - `GET /api/admin/me`
 - `POST /api/admin/change-password`
 
+The protected dashboard also manages categories and organisers through
+`/api/admin/categories` and `/api/admin/organisers` (list, create, update and
+delete). In these forms, enter a human-readable **Name used in the public URL**;
+spaces and punctuation are converted to a URL-safe name automatically. For
+example, `Arts & Culture` becomes `arts-culture`. Names without letters or
+numbers are rejected, and duplicate public URL names must be changed. Organiser
+profile URLs use `/organisers/<public-url-name>`; categories use the
+`?category=<public-url-name>` discovery filter.
+
 Password changes require the current password and invalidate older sessions
 through the administrator's password version. Use HTTPS and set a strong,
 deployment-specific `JWT_SECRET` in production.

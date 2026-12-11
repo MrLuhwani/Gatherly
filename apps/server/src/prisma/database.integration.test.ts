@@ -99,6 +99,23 @@ test(
       assert.equal(retainedItem.ticketTypeId, null);
       assert.equal(retainedItem.ticketNameSnapshot, "Original ticket name");
       assert.equal(retainedItem.unitPriceMinor, 2500);
+
+      await assert.rejects(
+        () => prisma.eventCategory.delete({ where: { id: category.id } }),
+        (error: unknown) =>
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "P2003",
+      );
+      await assert.rejects(
+        () => prisma.organiser.delete({ where: { id: organiser.id } }),
+        (error: unknown) =>
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "P2003",
+      );
     } finally {
       try {
         if (bookingItemId) {

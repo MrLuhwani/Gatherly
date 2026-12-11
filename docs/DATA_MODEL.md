@@ -6,7 +6,8 @@ The Prisma schema is the source of truth for the PostgreSQL data model. Apply co
 
 - Every model uses a CUID primary key. Creation timestamps default to `now()` and mutable records use Prisma's `@updatedAt`.
 - Prices and totals are integer minor units, never floating-point values. Currency is stored as a three-character ISO code; the initial default is `NGN`.
-- Slugs are normalized with the shared `slugify` helper. Slug uniqueness is enforced by PostgreSQL; callers must handle collisions rather than assuming normalization guarantees uniqueness.
+- Public URL names are normalized to URL-safe slugs with the shared `slugify` helper. The admin forms accept human-readable text (including spaces and punctuation) and transform it before submission; PostgreSQL enforces uniqueness, so callers must handle collisions.
+- `Organiser` and `EventCategory` both use `isActive` for reversible public visibility. Deactivation hides a record from public event discovery and organiser pages without changing its event relations.
 - State-machine values are Prisma enums. Booking and payment state remain separate.
 - Every Prisma relation has an explicit `@relation` name. The names identify the domain pair and purpose:
   - `UserEmailVerificationTokens`, `UserPasswordResetTokens`, `UserBookings`, `UserAttendees`, `UserCancellationRequests`, and `UserReviews`: the matching `User` collections.
@@ -33,10 +34,12 @@ The Prisma schema is the source of truth for the PostgreSQL data model. Apply co
 
 Important operational and financial records should be archived or status-changed instead of hard-deleted.
 
+Organisers and categories can be deactivated and reactivated. Deletion is allowed only when no events reference the record; API checks provide a clear conflict response and the database `Restrict` relation remains the final safeguard. The S05 migration adds `Organiser.isActive`; `EventCategory.isActive` already existed.
+
 ## Administrator seed
 
 Set `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, and `ADMIN_SEED_PASSWORD` only in the environment used for `npm run db:seed`. Seed validation rejects missing values, malformed email addresses, short/common passwords, and passwords containing the email name. Passwords are stored as `scrypt$16384$8$1$<salt-base64url>$<derived-key-base64url>` hashes. Re-running the seed is idempotent and does not reset an existing administrator password.
 
 ## Database integration test
 
-For relation CRUD checks, set `TEST_DATABASE_URL` to an isolated PostgreSQL database whose name contains `test` or `throwaway`, apply the migration to that database, then run `npm run test:db`. The test verifies that deleting a ticket type detaches—but does not erase—the booking item's historical name and price snapshot. It skips during the normal test suite when no test database is configured.
+For relation CRUD checks, set `TEST_DATABASE_URL` to an isolated PostgreSQL database whose name contains `test` or `throwaway`, apply the migrations to that database, then run `npm run test:db`. The test verifies that deleting a ticket type detaches—but does not erase—the booking item's historical name and price snapshot, and that deleting an organiser or category referenced by an event is restricted. It skips during the normal test suite when no test database is configured.

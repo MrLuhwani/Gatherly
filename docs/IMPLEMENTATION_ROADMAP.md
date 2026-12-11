@@ -261,6 +261,8 @@ Unrelated content areas (blog, gallery, reviews and enquiries) can proceed indep
 
 ### S05 - Organiser and category management
 
+**Implementation status:** Complete.
+
 **Goal:** Administrators create and manage public organiser profiles and categories.
 
 **Why it exists:** Provides the required event taxonomy and publisher records.
@@ -290,7 +292,17 @@ Unrelated content areas (blog, gallery, reviews and enquiries) can proceed indep
 
 **Learning concepts:** CRUD routes, Zod schemas, referential integrity and soft restrictions.
 
-**Risks and notes:** Deleting categories/organisers can be restricted later if business requirements require reactivation.
+**Risks and notes:** Referenced records must be deactivated rather than deleted. Database foreign keys and API checks both protect event relationships; records can be reactivated from the admin dashboard.
+
+**Implemented surfaces:**
+- Admin dashboard: `/admin`, with category and organiser list/create/edit/deactivate/delete controls and a confirmation before status or delete actions.
+- Admin API: authenticated `GET`, `POST`, `PUT`, and `DELETE` routes at `/api/admin/categories` and `/api/admin/organisers`.
+- Admin forms label this as “Name used in the public URL”; names may include spaces and punctuation and are normalized with the shared `slugify` helper before submission. Values with no URL-safe letters or numbers are rejected, and database uniqueness conflicts return `409`.
+- Both categories and organisers have an `isActive` flag. Public category/event and organiser routes omit inactive records.
+- Delete requests are rejected when events reference the record; database relations remain `Restrict`.
+- Create, update, and delete actions are written to `AuditLog`.
+- Migration: `20261211130000_s05_organiser_management`, adding `Organiser.isActive`.
+- Verification: server tests and server/web production builds pass. Database integration checks require an isolated `TEST_DATABASE_URL`.
 
 ### S06 - Event management and ticket catalog
 

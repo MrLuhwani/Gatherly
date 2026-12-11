@@ -33,6 +33,7 @@ export const publicEventWhere = (
   if (category) {
     where.category = { is: { slug: category, isActive: true } };
   }
+  where.organiser = { is: { isActive: true } };
 
   if (format && Object.values(EventFormat).includes(format as EventFormat)) {
     where.format = format as EventFormat;
@@ -137,6 +138,7 @@ export function createPublicRouter() {
           slug: request.params.slug,
           status: "PUBLISHED",
           category: { is: { isActive: true } },
+          organiser: { is: { isActive: true } },
         },
         include: {
           ...eventInclude,
@@ -158,8 +160,8 @@ export function createPublicRouter() {
   router.get(
     "/organisers/:slug",
     asyncHandler(async (request: Request, response: Response) => {
-      const organiser = await prisma.organiser.findUnique({
-        where: { slug: request.params.slug },
+      const organiser = await prisma.organiser.findFirst({
+        where: { slug: request.params.slug, isActive: true },
         include: {
           events: {
             where: {
