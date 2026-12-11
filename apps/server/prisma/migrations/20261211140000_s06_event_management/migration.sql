@@ -1,0 +1,5 @@
+ALTER TABLE "Event"
+ADD COLUMN "publishedAt" TIMESTAMP(3);
+
+ALTER TABLE "TicketType"
+ADD COLUMN "minPerBooking" INTEGER NOT NULL DEFAULT 1;

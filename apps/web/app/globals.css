@@ -780,6 +780,7 @@ select:focus-visible {
 
 .management-form input,
 .management-form textarea,
+.management-form select,
 .password-panel input {
   width: 100%;
   min-height: 42px;
@@ -789,6 +790,210 @@ select:focus-visible {
   background: white;
   color: var(--foreground);
   font-size: 13px;
+}
+
+.event-management-layout {
+  grid-template-columns: minmax(520px, 560px) minmax(0, 1fr);
+}
+
+.event-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.event-form-grid label {
+  min-width: 0;
+}
+
+.event-form-grid input,
+.event-form-grid select {
+  min-width: 0;
+  width: 100%;
+}
+
+.date-time-grid {
+  gap: 16px;
+}
+
+.management-form input[type="datetime-local"] {
+  min-height: 48px;
+  padding-inline: 12px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.management-form input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.event-management-list {
+  border-top: 0;
+}
+
+.event-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 16px;
+}
+
+.event-row .row-actions {
+  grid-column: 1 / -1;
+}
+
+.preview-link {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.ticket-panel {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.ticket-form-page {
+  width: 100%;
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+.ticket-form-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-form-page-header h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.ticket-form-kicker {
+  margin: 0;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.ticket-form-page > h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.ticket-panel > h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.ticket-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ticket-row h3,
+.ticket-form h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.ticket-row p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ticket-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.ticket-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ticket-form input,
+.ticket-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.ticket-form .checkbox-row {
+  grid-template-columns: 16px auto;
+  align-items: center;
+  justify-content: start;
+}
+
+.nested-record-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.nested-record-heading,
+.nested-record-row {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.nested-record-heading {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nested-record-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.nested-record-row {
+  flex-wrap: wrap;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+}
+
+.nested-record-row label {
+  flex: 1 1 150px;
+}
+
+.nested-record-row input {
+  min-width: 0;
 }
 
 .management-form textarea {
@@ -972,6 +1177,23 @@ select:focus-visible {
 
   .management-layout {
     grid-template-columns: 1fr;
+  }
+
+  .event-management-layout,
+  .event-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-form-page-header {
+    flex-direction: column;
+  }
+
+  .ticket-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ticket-row .row-actions {
+    grid-column: 1 / -1;
   }
 
   .management-row {

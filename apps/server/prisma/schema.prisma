@@ -184,6 +184,7 @@ model Event {
   capacity              Int?
   isFeatured            Boolean            @default(false)
   cancellationPolicy    String?
+  publishedAt           DateTime?
   seoTitle              String?            @db.VarChar(70)
   seoDescription        String?            @db.VarChar(200)
   createdAt             DateTime           @default(now())
@@ -245,6 +246,7 @@ model TicketType {
   quantityReserved Int          @default(0)
   saleStartsAt     DateTime?
   saleEndsAt       DateTime?
+  minPerBooking    Int          @default(1)
   maxPerBooking    Int          @default(10)
   isActive         Boolean      @default(true)
   createdAt        DateTime     @default(now())

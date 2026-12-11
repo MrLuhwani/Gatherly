@@ -7,6 +7,7 @@ import { createApp } from "./app.js";
 import { asyncHandler } from "./middleware/async-handler.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { publicEventWhere } from "./routes/public.js";
+import { validEventStatusTransition } from "./routes/admin.js";
 
 const webOrigin = "http://localhost:3000";
 
@@ -143,6 +144,17 @@ test("public event filters always retain the published status constraint", () =>
   );
 });
 
+test("event status transitions reject unsafe changes", () => {
+  assert.equal(validEventStatusTransition("DRAFT", "PUBLISHED"), true);
+  assert.equal(validEventStatusTransition("PUBLISHED", "CANCELLED"), true);
+  assert.equal(validEventStatusTransition("PUBLISHED", "COMPLETED"), true);
+  assert.equal(validEventStatusTransition("CANCELLED", "ARCHIVED"), true);
+  assert.equal(validEventStatusTransition("COMPLETED", "ARCHIVED"), true);
+  assert.equal(validEventStatusTransition("DRAFT", "ARCHIVED"), false);
+  assert.equal(validEventStatusTransition("ARCHIVED", "PUBLISHED"), false);
+  assert.equal(validEventStatusTransition("CANCELLED", "PUBLISHED"), false);
+});
+
 test("unknown routes return a consistent not-found response", async () => {
   await withServer(createApp(webOrigin), async (baseUrl) => {
     const response = await fetch(`${baseUrl}/missing`);
@@ -157,6 +169,7 @@ test("unknown routes return a consistent not-found response", async () => {
       for (const path of [
         "/api/admin/categories",
         "/api/admin/organisers",
+        "/api/admin/events",
       ]) {
         const response = await fetch(`${baseUrl}${path}`);
         assert.equal(response.status, 401);
