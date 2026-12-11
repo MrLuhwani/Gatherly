@@ -211,6 +211,8 @@ Unrelated content areas (blog, gallery, reviews and enquiries) can proceed indep
 
 ### S04 - Administrator authentication and protected shell
 
+**Implementation status:** Complete.
+
 **Goal:** A seeded administrator can log in and access a protected dashboard shell.
 
 **Why it exists:** Establishes secure management access before mutating features.
@@ -246,6 +248,16 @@ Unrelated content areas (blog, gallery, reviews and enquiries) can proceed indep
 **Learning concepts:** JWT, HTTP-only cookies, bcrypt, middleware and backend authorization.
 
 **Risks and notes:** CORS exact-origin and cross-site cookie behavior must be verified before deployment.
+
+**Implemented surfaces:**
+- Frontend login route: `/admin/login`.
+- Protected dashboard: `/admin`.
+- API routes: `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me`, and `POST /api/admin/change-password`.
+- Password storage: bcrypt.
+- Session cookie: HTTP-only `gatherly_admin` cookie containing a signed JWT.
+- Session invalidation: `passwordVersion` increments on password changes and reseeding.
+- Audit record: `ADMIN_PASSWORD_CHANGED` is created after successful password changes.
+- Required environment variable: `JWT_SECRET`, with seeded administrator configuration in `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, and `ADMIN_SEED_PASSWORD`.
 
 ### S05 - Organiser and category management
 

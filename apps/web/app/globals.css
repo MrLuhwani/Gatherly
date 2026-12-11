@@ -546,6 +546,180 @@ select:focus-visible {
   font-size: 12px;
 }
 
+.admin-login-main {
+  display: grid;
+  min-height: calc(100vh - 160px);
+  place-items: center;
+  padding-block: 48px;
+}
+
+.admin-login-panel {
+  width: min(100%, 430px);
+  padding: 38px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-kicker {
+  margin: 0 0 12px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-login-panel h1,
+.admin-content h1 {
+  margin: 0;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.admin-login-panel > p:not(.admin-kicker) {
+  margin: 14px 0 28px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.admin-login-panel form,
+.password-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-login-panel label,
+.password-panel label {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-login-panel input,
+.password-panel input {
+  width: 100%;
+  height: 48px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  color: var(--foreground);
+}
+
+.admin-login-panel input:focus,
+.password-panel input:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(83 101 200 / 14%);
+}
+
+.admin-login-panel button,
+.password-panel button {
+  min-height: 48px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--foreground);
+  color: white;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.admin-login-panel button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-error,
+.admin-message {
+  margin: 6px 0 0;
+  color: var(--negative);
+  font-size: 13px;
+}
+
+.admin-dashboard-main {
+  flex: 1;
+  padding-block: 48px 80px;
+}
+
+.admin-loading {
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+
+.admin-dashboard {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 520px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px;
+  border-right: 1px solid var(--line);
+  background: #eef2f8;
+}
+
+.admin-sidebar nav {
+  margin-top: 24px;
+}
+
+.admin-sidebar nav span {
+  display: block;
+  padding: 10px 12px;
+  border-left: 3px solid var(--signal);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.admin-logout {
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-content {
+  padding: 46px;
+}
+
+.admin-content header {
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+.password-panel {
+  max-width: 520px;
+  margin-top: 36px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.password-panel > div h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+
+.password-panel > div p {
+  margin: 6px 0 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
 @media (max-width: 1080px) {
   .event-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -601,6 +775,37 @@ select:focus-visible {
     justify-content: center;
     gap: 6px;
     padding-block: 18px;
+  }
+
+  .admin-login-main {
+    min-height: calc(100vh - 146px);
+    padding-block: 32px;
+  }
+
+  .admin-login-panel {
+    padding: 28px 22px;
+  }
+
+  .admin-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    min-height: 96px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .admin-sidebar nav {
+    display: none;
+  }
+
+  .admin-logout {
+    margin-top: 18px;
+  }
+
+  .admin-content {
+    padding: 28px 20px;
   }
 }
 

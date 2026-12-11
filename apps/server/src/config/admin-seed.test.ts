@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import bcrypt from "bcryptjs";
 import { parseAdminSeedValues } from "./admin-seed.js";
 
 const validValues = {
@@ -34,4 +35,11 @@ test("administrator seed refuses missing and insecure credentials", () => {
       }),
     /common or placeholder value|email name/,
   );
+});
+
+test("administrator passwords use bcrypt comparisons", async () => {
+  const hash = await bcrypt.hash("Correct-Horse_42!Lantern", 12);
+  assert.match(hash, /^\$2[aby]\$/);
+  assert.equal(await bcrypt.compare("Correct-Horse_42!Lantern", hash), true);
+  assert.equal(await bcrypt.compare("wrong-password", hash), false);
 });

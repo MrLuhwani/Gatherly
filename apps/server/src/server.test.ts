@@ -151,4 +151,24 @@ test("unknown routes return a consistent not-found response", async () => {
       error: { message: "Route not found" },
     });
   });
+
+  test("admin session and login routes reject missing credentials", async () => {
+    await withServer(createApp(webOrigin), async (baseUrl) => {
+      const me = await fetch(`${baseUrl}/api/admin/me`);
+      assert.equal(me.status, 401);
+      assert.deepEqual(await me.json(), {
+        error: { message: "Unauthorized" },
+      });
+
+      const login = await fetch(`${baseUrl}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "", password: "" }),
+      });
+      assert.equal(login.status, 401);
+      assert.deepEqual(await login.json(), {
+        error: { message: "Email or password is incorrect" },
+      });
+    });
+  });
 });

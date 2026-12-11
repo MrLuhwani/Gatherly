@@ -39,6 +39,38 @@ The web app is available at http://localhost:3000 and the API health endpoint
 at http://localhost:4000/health. Set `WEB_ORIGIN` and `NEXT_PUBLIC_API_URL` if
 you use different local origins.
 
+### Administrator setup
+
+Set the following values in `apps\server\.env` before seeding or starting an
+administrator session:
+
+- `JWT_SECRET`: a long, random secret of at least 32 characters.
+- `ADMIN_SEED_NAME`: the seeded administrator's name.
+- `ADMIN_SEED_EMAIL`: the seeded administrator's email address.
+- `ADMIN_SEED_PASSWORD`: a unique password of 16 to 256 characters.
+
+Apply database migrations and seed the administrator and public sample data:
+
+```powershell
+npm run db:migrate --workspace=@gatherly/server
+npm run db:seed --workspace=@gatherly/server
+```
+
+The administrator can then sign in at `http://localhost:3000/admin/login`.
+The protected dashboard is at `http://localhost:3000/admin`.
+
+Authentication is implemented with bcrypt password hashes and JWTs stored in
+the HTTP-only `gatherly_admin` cookie. The API exposes:
+
+- `POST /api/admin/login`
+- `POST /api/admin/logout`
+- `GET /api/admin/me`
+- `POST /api/admin/change-password`
+
+Password changes require the current password and invalidate older sessions
+through the administrator's password version. Use HTTPS and set a strong,
+deployment-specific `JWT_SECRET` in production.
+
 To start just one workspace, run either
 `npm run dev --workspace=@gatherly/web` or
 `npm run dev --workspace=@gatherly/server` from the repository root.

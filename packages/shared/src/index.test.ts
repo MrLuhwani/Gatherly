@@ -15,6 +15,7 @@ test("server environment applies safe local defaults", () => {
     PORT: 4000,
     WEB_ORIGIN: "http://localhost:3000",
     DATABASE_URL: validEnvironment.DATABASE_URL,
+    JWT_SECRET: "development-only-secret-change-me-123456",
   });
 });
 

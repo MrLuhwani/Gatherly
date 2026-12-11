@@ -24,6 +24,7 @@ export const serverEnvironmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WEB_ORIGIN: httpUrlSchema.default("http://localhost:3000"),
   DATABASE_URL: databaseUrlSchema,
+  JWT_SECRET: z.string().min(32).default("development-only-secret-change-me-123456"),
 });
 
 export type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;

@@ -3,8 +3,12 @@ import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/error-handler.js";
 import { createPublicRouter } from "./routes/public.js";
+import { createAdminRouter } from "./routes/admin.js";
 
-export function createApp(webOrigin: string) {
+export function createApp(
+  webOrigin: string,
+  jwtSecret = "development-only-secret-change-me-123456",
+) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -28,6 +32,7 @@ export function createApp(webOrigin: string) {
   });
 
   app.use("/api/public", createPublicRouter());
+  app.use("/api/admin", createAdminRouter(jwtSecret));
 
   app.use((_request, response) => {
     response.status(404).json({ error: { message: "Route not found" } });

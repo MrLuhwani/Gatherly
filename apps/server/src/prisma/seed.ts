@@ -1,25 +1,21 @@
 import "dotenv/config";
-import { randomBytes, scryptSync } from "node:crypto";
+import bcrypt from "bcryptjs";
 import { parseAdminSeedValues } from "../config/admin-seed.js";
 import { prisma } from "../lib/prisma.js";
 
 async function seedAdmin() {
   const { name, email, password } = parseAdminSeedValues(process.env);
-  const salt = randomBytes(16).toString("base64url");
-  const passwordHash = [
-    "scrypt",
-    "16384",
-    "8",
-    "1",
-    salt,
-    scryptSync(password, salt, 64).toString("base64url"),
-  ].join("$");
+  const passwordHash = await bcrypt.hash(password, 12);
 
   try {
     await prisma.adminUser.upsert({
       where: { email },
       create: { name, email, passwordHash },
-      update: { name },
+      update: {
+        name,
+        passwordHash,
+        passwordVersion: { increment: 1 },
+      },
     });
     console.info(`Administrator seed is ready for ${email}.`);
   } finally {
