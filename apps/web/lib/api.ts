@@ -18,7 +18,19 @@ export type EventSummary = {
   category: { id: string; name: string; slug: string };
   organiser: { id: string; name: string; slug: string };
   images: Array<{ id: string; url: string; altText: string | null }>;
-  ticketTypes: Array<{ id: string; name: string; priceMinor: number; currency: string }>;
+  ticketTypes: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    priceMinor: number;
+    currency: string;
+    quantityAvailable: number;
+    quantitySold: number;
+    quantityReserved: number;
+    minPerBooking: number;
+    maxPerBooking: number;
+    isActive: boolean;
+  }>;
 };
 
 export type Category = {
@@ -89,4 +101,55 @@ export function getOrganiser(slug: string) {
   return apiGet<{ organiser: Organiser }>(
     `/api/public/organisers/${encodeURIComponent(slug)}`,
   );
+}
+
+export type CreateBookingInput = {
+  eventId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  idempotencyKey: string;
+  items: Array<{ ticketTypeId: string; quantity: number }>;
+  attendees: Array<{ name: string; email?: string }>;
+};
+
+export type BookingConfirmation = {
+  reference: string;
+  status: string;
+  customerName: string;
+  customerEmail: string;
+  subtotalMinor: number;
+  totalMinor: number;
+  currency: string;
+  items: Array<{
+    id: string;
+    ticketNameSnapshot: string;
+    unitPriceMinor: number;
+    quantity: number;
+    lineTotalMinor: number;
+  }>;
+  tickets: Array<{ code: string; status: string }>;
+};
+
+export async function createBooking(input: CreateBookingInput) {
+  const response = await fetch(`${getApiUrl()}/api/public/bookings`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotencyKey,
+    },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message =
+      body && typeof body === "object" && "error" in body
+        ? String(body.error && typeof body.error === "object" && "message" in body.error
+            ? body.error.message
+            : "The booking could not be created.")
+        : "The booking could not be created.";
+    throw new Error(message);
+  }
+  return body as { booking: BookingConfirmation };
 }

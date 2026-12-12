@@ -32,7 +32,7 @@ export function createApp(
     });
   });
 
-  app.use("/api/public", createPublicRouter());
+  app.use("/api/public", createPublicRouter(jwtSecret));
   app.use("/api/admin", createAdminRouter(jwtSecret));
   app.use("/api/users", createUserRouter(jwtSecret));
 

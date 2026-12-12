@@ -1,13 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAttendeeSession } from "./attendee-session";
 
 export function PublicNavigation() {
   const { attendee, loading, sessionError, refresh, logout } =
     useAttendeeSession();
   const [logoutError, setLogoutError] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const currentTheme =
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    setTheme(currentTheme);
+  }, []);
+
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.style.colorScheme = nextTheme;
+    localStorage.setItem("gatherly-theme", nextTheme);
+    setTheme(nextTheme);
+  }
 
   async function signOut() {
     setLogoutError("");
@@ -23,6 +38,15 @@ export function PublicNavigation() {
   return (
     <nav aria-label="Primary navigation" className="public-navigation">
       <Link href="/">Discover</Link>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      >
+        <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+      </button>
       {loading ? (
         <span className="navigation-status" aria-live="polite">
           Checking account…

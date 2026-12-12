@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FreeBookingFlow } from "../../../components/free-booking-flow";
 import { getEvent } from "../../../lib/api";
 
 export async function generateMetadata({
@@ -85,6 +86,7 @@ export default async function EventPage({
             {event.cancellationPolicy && (
               <p className="policy"><strong>Cancellation</strong>{event.cancellationPolicy}</p>
             )}
+            <FreeBookingFlow event={event} />
           </aside>
         </div>
       </article>

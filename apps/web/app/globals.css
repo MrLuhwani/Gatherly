@@ -4,6 +4,13 @@
   color-scheme: light;
   --background: #f0f3f8;
   --surface: #fbfcfe;
+  --control: #ffffff;
+  --surface-muted: #eef2f8;
+  --surface-raised: #f8fafc;
+  --badge: #e9edf6;
+  --badge-foreground: #485675;
+  --badge-accent: #edf4c7;
+  --badge-accent-foreground: #48511f;
   --foreground: #182540;
   --ink-soft: #66728b;
   --line: #d7deea;
@@ -11,6 +18,32 @@
   --blue: #5365c8;
   --positive: #226b4a;
   --negative: #a13c43;
+  --action: #182540;
+  --action-foreground: #ffffff;
+  --ink-on-signal: #182540;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111827;
+  --surface: #182235;
+  --control: #202c40;
+  --surface-muted: #152033;
+  --surface-raised: #1d2940;
+  --badge: #29364d;
+  --badge-foreground: #cbd5e7;
+  --badge-accent: #3d4923;
+  --badge-accent-foreground: #e6f3a6;
+  --foreground: #edf2ff;
+  --ink-soft: #aab6cc;
+  --line: #354158;
+  --signal: #dafa61;
+  --blue: #9aa7ff;
+  --positive: #79d5a5;
+  --negative: #f29aa1;
+  --action: #dafa61;
+  --action-foreground: #182540;
+  --ink-on-signal: #182540;
 }
 
 @theme inline {
@@ -36,6 +69,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 button,
@@ -91,7 +125,7 @@ select:focus-visible {
   place-items: center;
   border-radius: 50% 50% 50% 12%;
   background: var(--signal);
-  color: var(--foreground);
+  color: var(--ink-on-signal);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.1em;
@@ -117,6 +151,24 @@ select:focus-visible {
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.public-navigation .theme-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--control);
+  color: var(--foreground);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.public-navigation .theme-toggle:hover {
+  border-color: var(--blue);
+  color: var(--blue);
 }
 
 .public-navigation a:hover,
@@ -214,13 +266,13 @@ select:focus-visible {
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: white;
+  background: var(--control);
   color: var(--foreground);
   font-size: 13px;
 }
 
 .event-filters input::placeholder {
-  color: #8a94a8;
+  color: var(--ink-soft);
 }
 
 .event-filters input:focus,
@@ -241,8 +293,8 @@ select:focus-visible {
   padding: 0 20px;
   border: 0;
   border-radius: 5px;
-  background: var(--foreground);
-  color: white;
+  background: var(--action);
+  color: var(--action-foreground);
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -277,7 +329,7 @@ select:focus-visible {
 
 .event-card:hover {
   transform: translateY(-2px);
-  border-color: #aeb9d0;
+  border-color: var(--blue);
 }
 
 .event-card-top,
@@ -291,8 +343,8 @@ select:focus-visible {
 .detail-badges span {
   padding: 6px 9px;
   border-radius: 3px;
-  background: #e9edf6;
-  color: #485675;
+  background: var(--badge);
+  color: var(--badge-foreground);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.045em;
@@ -301,8 +353,8 @@ select:focus-visible {
 
 .event-card-top span:first-child,
 .detail-badges span:first-child {
-  background: #edf4c7;
-  color: #48511f;
+  background: var(--badge-accent);
+  color: var(--badge-accent-foreground);
 }
 
 .event-card h2 {
@@ -393,6 +445,7 @@ select:focus-visible {
   place-items: center;
   border-radius: 50% 50% 50% 12%;
   background: var(--signal);
+  color: var(--ink-on-signal);
   font-size: 21px;
   font-weight: 800;
 }
@@ -549,6 +602,249 @@ select:focus-visible {
   color: var(--foreground);
 }
 
+.booking-panel {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.booking-heading h2,
+.booking-confirmation h2 {
+  margin: 4px 0 14px;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.booking-kicker {
+  margin: 0;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.booking-ticket-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.booking-ticket-row h3 {
+  margin: 0 0 3px;
+  font-size: 13px;
+}
+
+.booking-ticket-row p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.booking-ticket-row > strong {
+  color: var(--positive);
+  font-size: 12px;
+}
+
+.quantity-control {
+  display: grid;
+  grid-template-columns: 30px 28px 30px;
+  align-items: center;
+  text-align: center;
+}
+
+.quantity-control button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--control);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.quantity-control button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.quantity-control span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-primary,
+.booking-secondary {
+  min-height: 43px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.booking-primary {
+  border: 0;
+  background: var(--action);
+  color: var(--action-foreground);
+}
+
+.booking-primary:hover {
+  background: var(--blue);
+}
+
+.booking-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.booking-secondary {
+  border: 1px solid var(--line);
+  background: var(--control);
+  color: var(--foreground);
+}
+
+.booking-ticket-list > .booking-primary {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.booking-form {
+  display: grid;
+  gap: 11px;
+}
+
+.booking-form label,
+.booking-form fieldset label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.booking-form label span {
+  color: var(--ink-soft);
+  font-weight: 450;
+}
+
+.booking-form input {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--control);
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.booking-form input:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(83 101 200 / 14%);
+}
+
+.booking-form fieldset {
+  display: grid;
+  gap: 9px;
+  margin: 4px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+
+.booking-form legend {
+  padding-inline: 4px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.booking-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.booking-actions .booking-primary,
+.booking-actions .booking-secondary {
+  padding-inline: 14px;
+}
+
+.booking-error {
+  margin: 10px 0 0;
+  color: var(--negative);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.booking-review dl {
+  margin: 0 0 14px;
+}
+
+.booking-review dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.booking-review dt {
+  color: var(--ink-soft);
+}
+
+.booking-review dd {
+  margin: 0;
+  text-align: right;
+}
+
+.booking-review-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.booking-confirmation > p:not(.booking-kicker) {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.booking-reference,
+.issued-tickets div {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+
+.booking-reference span,
+.issued-tickets span {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.booking-reference strong {
+  color: var(--blue);
+  font-size: 16px;
+}
+
+.issued-tickets code {
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font-size: 11px;
+}
+
 .agenda-list {
   margin: 0;
   padding: 0;
@@ -649,7 +945,7 @@ select:focus-visible {
   padding-inline: 12px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: white;
+  background: var(--control);
   color: var(--foreground);
 }
 
@@ -666,8 +962,8 @@ select:focus-visible {
   margin-top: 12px;
   border: 0;
   border-radius: 4px;
-  background: var(--foreground);
-  color: white;
+  background: var(--action);
+  color: var(--action-foreground);
   cursor: pointer;
   font-weight: 750;
 }
@@ -706,7 +1002,7 @@ select:focus-visible {
   place-items: center;
   border-radius: 50% 50% 50% 12%;
   background: var(--signal);
-  color: var(--foreground);
+  color: var(--ink-on-signal);
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.1em;
@@ -775,7 +1071,7 @@ select:focus-visible {
   padding-inline: 12px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: white;
+  background: var(--control);
   color: var(--foreground);
 }
 
@@ -790,8 +1086,8 @@ select:focus-visible {
   margin-top: 13px;
   border: 0;
   border-radius: 4px;
-  background: var(--foreground);
-  color: white;
+  background: var(--action);
+  color: var(--action-foreground);
   cursor: pointer;
   font-weight: 700;
 }
@@ -809,6 +1105,37 @@ select:focus-visible {
   margin: 7px 0 0;
   color: var(--negative);
   font-size: 13px;
+}
+
+.auth-success {
+  margin: 7px 0 0;
+  color: var(--positive);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-recovery-link {
+  justify-self: start;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-recovery-link:hover {
+  color: var(--blue);
+}
+
+.auth-secondary-button {
+  min-height: 48px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--control);
+  color: var(--foreground);
+  cursor: pointer;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -847,7 +1174,7 @@ select:focus-visible {
   flex-direction: column;
   padding: 28px 24px;
   border-right: 1px solid var(--line);
-  background: #eef2f8;
+  background: var(--surface-muted);
 }
 
 .admin-sidebar nav {
@@ -879,7 +1206,7 @@ select:focus-visible {
 
 .admin-sidebar nav button.active {
   border-left-color: var(--signal);
-  background: rgb(255 255 255 / 58%);
+  background: color-mix(in srgb, var(--control) 58%, transparent);
 }
 
 .admin-logout {
@@ -908,7 +1235,7 @@ select:focus-visible {
   margin-top: 36px;
   padding: 28px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--control);
 }
 
 .password-panel > div h2 {
@@ -936,7 +1263,7 @@ select:focus-visible {
   gap: 14px;
   padding: 24px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--control);
 }
 
 .management-form h2 {
@@ -969,7 +1296,7 @@ select:focus-visible {
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: white;
+  background: var(--control);
   color: var(--foreground);
   font-size: 13px;
 }
@@ -1110,7 +1437,7 @@ select:focus-visible {
   margin-top: 18px;
   padding: 20px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--control);
 }
 
 .ticket-form label {
@@ -1128,7 +1455,7 @@ select:focus-visible {
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: white;
+  background: var(--control);
   color: var(--foreground);
   font-size: 13px;
 }
@@ -1167,7 +1494,7 @@ select:focus-visible {
   flex-wrap: wrap;
   padding: 10px;
   border: 1px solid var(--line);
-  background: #f8fafc;
+  background: var(--surface-raised);
 }
 
 .nested-record-row label {
@@ -1208,8 +1535,8 @@ select:focus-visible {
   padding: 0 12px;
   border: 0;
   border-radius: 4px;
-  background: var(--foreground);
-  color: white;
+  background: var(--action);
+  color: var(--action-foreground);
   cursor: pointer;
   font-size: 12px;
   font-weight: 750;
@@ -1218,12 +1545,12 @@ select:focus-visible {
 .management-form .secondary-button,
 .management-row button {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--control);
   color: var(--foreground);
 }
 
 .management-row .danger-button {
-  border-color: #e1bdc0;
+  border-color: color-mix(in srgb, var(--negative) 45%, var(--line));
   color: var(--negative);
 }
 
@@ -1260,12 +1587,12 @@ select:focus-visible {
 }
 
 .status-active {
-  background: #dceadf;
+  background: color-mix(in srgb, var(--positive) 18%, var(--control));
   color: var(--positive);
 }
 
 .status-inactive {
-  background: #edf0f5;
+  background: var(--surface-muted);
   color: var(--ink-soft);
 }
 

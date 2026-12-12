@@ -119,6 +119,11 @@ export function AttendeeAuthForm({ mode }: { mode: "login" | "register" }) {
                 ? "Create account"
                 : "Sign in"}
           </button>
+          {!isRegister ? (
+            <Link className="auth-recovery-link" href="/forgot-password">
+                Forgot password?
+            </Link>
+          ) : null}
         </form>
         <p className="auth-switch">
           {isRegister ? "Already have an account?" : "New to Gatherly?"}{" "}

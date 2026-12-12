@@ -264,6 +264,7 @@ model TicketType {
 model Booking {
   id                  String                @id @default(cuid())
   reference           String                @unique @db.VarChar(32)
+  idempotencyKey      String?               @unique @db.VarChar(128)
   userId              String?
   eventId             String
   customerName        String                @db.VarChar(160)

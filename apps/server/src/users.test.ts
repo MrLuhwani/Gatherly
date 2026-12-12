@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import cookieParser from "cookie-parser";
 import express from "express";
 import jwt from "jsonwebtoken";
-import type { UserAuthRepository } from "./routes/users.js";
+import type { EmailService, UserAuthRepository } from "./routes/users.js";
 import { createUserRouter } from "./routes/users.js";
 import { createAdminRouter } from "./routes/admin.js";
 import { ATTENDEE_COOKIE, type AttendeeUser } from "./middleware/require-user.js";
@@ -19,6 +19,8 @@ type TestUser = AttendeeUser & { passwordHash: string };
 function createRepository(): UserAuthRepository {
   const users = new Map<string, TestUser>();
   const byEmail = new Map<string, string>();
+  const emailTokens = new Map<string, { userId: string; expiresAt: Date; consumedAt: Date | null }>();
+  const resetTokens = new Map<string, { userId: string; expiresAt: Date; consumedAt: Date | null }>();
 
   return {
     async findByEmail(email) {
@@ -48,14 +50,56 @@ function createRepository(): UserAuthRepository {
       byEmail.set(user.email, user.id);
       return user;
     },
+    async createEmailVerificationToken(userId, tokenHash, expiresAt) {
+      for (const token of emailTokens.values()) {
+        if (token.userId === userId && token.consumedAt === null) {
+          token.consumedAt = new Date();
+        }
+      }
+      emailTokens.set(tokenHash, { userId, expiresAt, consumedAt: null });
+    },
+    async createPasswordResetToken(userId, tokenHash, expiresAt) {
+      for (const token of resetTokens.values()) {
+        if (token.userId === userId && token.consumedAt === null) {
+          token.consumedAt = new Date();
+        }
+      }
+      resetTokens.set(tokenHash, { userId, expiresAt, consumedAt: null });
+    },
+    async confirmEmailVerificationToken(tokenHash, now) {
+      const token = emailTokens.get(tokenHash);
+      if (!token || token.consumedAt !== null || token.expiresAt <= now) {
+        return false;
+      }
+      token.consumedAt = now;
+      const user = users.get(token.userId);
+      if (user) user.emailVerified = true;
+      return true;
+    },
+    async resetPasswordWithToken(tokenHash, passwordHash, now) {
+      const token = resetTokens.get(tokenHash);
+      if (!token || token.consumedAt !== null || token.expiresAt <= now) {
+        return false;
+      }
+      token.consumedAt = now;
+      for (const other of resetTokens.values()) {
+        if (other.userId === token.userId && other.consumedAt === null) {
+          other.consumedAt = now;
+        }
+      }
+      const user = users.get(token.userId);
+      if (!user) return false;
+      user.passwordHash = passwordHash;
+      return true;
+    },
   };
 }
 
-function createTestApp(repository: UserAuthRepository) {
+function createTestApp(repository: UserAuthRepository, emailService?: EmailService) {
   const app = express();
   app.use(cookieParser());
   app.use(express.json());
-  app.use("/api/users", createUserRouter(jwtSecret, repository));
+  app.use("/api/users", createUserRouter(jwtSecret, repository, emailService));
   app.use("/api/admin", createAdminRouter(jwtSecret));
   app.use(errorHandler);
   return app;
@@ -195,6 +239,96 @@ test("login failures are generic and session endpoints log in, inspect, and log 
       /Expires=Thu, 01 Jan 1970/i,
     );
     assert.deepEqual(await logout.json(), { success: true });
+  });
+});
+
+test("email verification and password reset links are single-use and enumeration-safe", async () => {
+  const repository = createRepository();
+  const sent: string[] = [];
+  const emailService: EmailService = async (_to, _subject, text) => {
+    sent.push(text);
+  };
+
+  await withServer(createTestApp(repository, emailService), async (baseUrl) => {
+    const registration = await fetch(`${baseUrl}/api/users/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Recovery Attendee",
+        email: "recovery@example.com",
+        password: "old-password-123",
+      }),
+    });
+    assert.equal(registration.status, 201);
+    const attendeeCookie = cookieFrom(registration);
+
+    const verificationText = sent.shift();
+    assert.ok(verificationText);
+    const verificationToken = new URL(verificationText.split(": ").at(-1) ?? "").searchParams.get("token");
+    assert.ok(verificationToken);
+    const verify = await fetch(`${baseUrl}/api/users/verify-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: verificationToken }),
+    });
+    assert.equal(verify.status, 200);
+
+    const verifyAgain = await fetch(`${baseUrl}/api/users/verify-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: verificationToken }),
+    });
+    assert.equal(verifyAgain.status, 400);
+
+    const missingReset = await fetch(`${baseUrl}/api/users/password-reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "missing@example.com" }),
+    });
+    assert.equal(missingReset.status, 200);
+    assert.equal(sent.length, 0);
+
+    const resetRequest = await fetch(`${baseUrl}/api/users/password-reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "RECOVERY@EXAMPLE.COM" }),
+    });
+    assert.equal(resetRequest.status, 200);
+    assert.deepEqual(await missingReset.json(), await resetRequest.json());
+
+    const resetText = sent.shift();
+    assert.ok(resetText);
+    const resetToken = new URL(resetText.split(": ").at(-1) ?? "").searchParams.get("token");
+    assert.ok(resetToken);
+    const reset = await fetch(`${baseUrl}/api/users/password-reset/confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: resetToken, password: "new-password-123" }),
+    });
+    assert.equal(reset.status, 200);
+
+    const resetAgain = await fetch(`${baseUrl}/api/users/password-reset/confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: resetToken, password: "another-password-123" }),
+    });
+    assert.equal(resetAgain.status, 400);
+
+    const oldPassword = await fetch(`${baseUrl}/api/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "recovery@example.com", password: "old-password-123" }),
+    });
+    assert.equal(oldPassword.status, 401);
+
+    const newPassword = await fetch(`${baseUrl}/api/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "recovery@example.com", password: "new-password-123" }),
+    });
+    assert.equal(newPassword.status, 200);
+    assert.ok(cookieFrom(newPassword));
+    assert.ok(attendeeCookie);
   });
 });
 
