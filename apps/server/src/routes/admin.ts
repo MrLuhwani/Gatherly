@@ -9,6 +9,7 @@ import { asyncHandler } from "../middleware/async-handler.js";
 export const ADMIN_COOKIE = "gatherly_admin";
 export type AdminPayload = JwtPayload & {
   sub: string;
+  role?: string;
   passwordVersion: number;
 };
 
@@ -99,40 +100,47 @@ export function createAdminRouter(jwtSecret: string) {
     maxAge: 8 * 60 * 60 * 1000,
   };
 
-  const requireAdmin: RequestHandler = (request, response, next) => {
+  const requireAdmin: RequestHandler = asyncHandler(async (request, response, next) => {
     const token = request.cookies?.[ADMIN_COOKIE];
     if (typeof token !== "string") {
       unauthorized(response);
       return;
     }
 
-    void (async () => {
-      try {
-        const payload = jwt.verify(token, jwtSecret) as AdminPayload;
-        if (
-          typeof payload.sub !== "string" ||
-          typeof payload.passwordVersion !== "number"
-        ) {
-          unauthorized(response);
-          return;
-        }
+    let payload: AdminPayload;
+    try {
+      payload = jwt.verify(token, jwtSecret, {
+        issuer: "gatherly",
+      }) as AdminPayload;
+    } catch {
+      unauthorized(response);
+      return;
+    }
 
-        const admin = await prisma.adminUser.findUnique({
-          where: { id: payload.sub },
-          select: { id: true, name: true, email: true, passwordVersion: true },
-        });
-        if (!admin || admin.passwordVersion !== payload.passwordVersion) {
-          unauthorized(response);
-          return;
-        }
+    if (
+      typeof payload.sub !== "string" ||
+      (payload.role !== undefined && payload.role !== "admin") ||
+      (payload.aud !== undefined &&
+        payload.aud !== "gatherly-admin" &&
+        !(Array.isArray(payload.aud) && payload.aud.includes("gatherly-admin"))) ||
+      typeof payload.passwordVersion !== "number"
+    ) {
+      unauthorized(response);
+      return;
+    }
 
-        request.adminUser = { id: admin.id, name: admin.name, email: admin.email };
-        next();
-      } catch {
-        unauthorized(response);
-      }
-    })();
-  };
+    const admin = await prisma.adminUser.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, name: true, email: true, passwordVersion: true },
+    });
+    if (!admin || admin.passwordVersion !== payload.passwordVersion) {
+      unauthorized(response);
+      return;
+    }
+
+    request.adminUser = { id: admin.id, name: admin.name, email: admin.email };
+    next();
+  });
 
   router.post(
     "/login",
@@ -158,9 +166,14 @@ export function createAdminRouter(jwtSecret: string) {
       }
 
       const token = jwt.sign(
-        { passwordVersion: admin.passwordVersion },
+        { role: "admin", passwordVersion: admin.passwordVersion },
         jwtSecret,
-        { subject: admin.id, expiresIn: "8h", issuer: "gatherly" },
+        {
+          subject: admin.id,
+          expiresIn: "8h",
+          issuer: "gatherly",
+          audience: "gatherly-admin",
+        },
       );
       response.cookie(ADMIN_COOKIE, token, cookieOptions);
       response.status(200).json({
@@ -248,9 +261,14 @@ export function createAdminRouter(jwtSecret: string) {
       });
 
       const token = jwt.sign(
-        { passwordVersion: updated.passwordVersion },
+        { role: "admin", passwordVersion: updated.passwordVersion },
         jwtSecret,
-        { subject: updated.id, expiresIn: "8h", issuer: "gatherly" },
+        {
+          subject: updated.id,
+          expiresIn: "8h",
+          issuer: "gatherly",
+          audience: "gatherly-admin",
+        },
       );
       response.cookie(ADMIN_COOKIE, token, cookieOptions);
       response.status(200).json({ success: true });

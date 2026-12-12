@@ -7,7 +7,7 @@
     "dev:ready": "tsx watch src/server.ts",
     "build": "npm run build --workspace=@gatherly/shared && tsc",
     "start": "node dist/server.js",
-    "test": "npm run build --workspace=@gatherly/shared && tsx --test src/server.test.ts src/config/admin-seed.test.ts src/prisma/database.integration.test.ts",
+    "test": "npm run build --workspace=@gatherly/shared && tsx --test src/server.test.ts src/users.test.ts src/config/admin-seed.test.ts src/prisma/database.integration.test.ts",
     "typecheck": "npm run build --workspace=@gatherly/shared && tsc --noEmit",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",

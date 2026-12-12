@@ -365,7 +365,7 @@ Unrelated content areas (blog, gallery, reviews and enquiries) can proceed indep
 - Add generic login failures.
 - Add unverified/verified account state.
 
-**Database work:** Store attendees/users with unique email and verification status.
+**Database work:** The existing `User` model stores attendees with unique email and verification status; no migration is required for this slice.
 
 **Integrations:** Email in later slice; route placeholders must not send before the email service exists.
 

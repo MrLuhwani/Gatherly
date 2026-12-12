@@ -4,6 +4,7 @@ import express from "express";
 import { errorHandler } from "./middleware/error-handler.js";
 import { createPublicRouter } from "./routes/public.js";
 import { createAdminRouter } from "./routes/admin.js";
+import { createUserRouter } from "./routes/users.js";
 
 export function createApp(
   webOrigin: string,
@@ -33,6 +34,7 @@ export function createApp(
 
   app.use("/api/public", createPublicRouter());
   app.use("/api/admin", createAdminRouter(jwtSecret));
+  app.use("/api/users", createUserRouter(jwtSecret));
 
   app.use((_request, response) => {
     response.status(404).json({ error: { message: "Route not found" } });
